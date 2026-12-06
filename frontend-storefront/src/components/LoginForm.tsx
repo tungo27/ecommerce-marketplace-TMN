@@ -22,6 +22,21 @@ export const LoginForm: React.FC = () => {
 
   const router = useRouter();
 
+  // Hiển thị lỗi được chuyển về từ luồng OAuth (sai cổng / Google thất bại)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const errorParam = new URLSearchParams(window.location.search).get('error');
+    if (errorParam === 'portal') {
+      showToast(
+        'This portal is for customer accounts only. Please use the seller/admin portal.',
+        'error',
+      );
+    } else if (errorParam === 'oauth') {
+      showToast('Google sign-in failed. Please try again.', 'error');
+    }
+  }, [showToast]);
+
   // Đếm ngược thời gian chờ khi bị Rate Limit (NFR UX)
   useEffect(() => {
     if (retryAfter <= 0) return;
@@ -43,7 +58,11 @@ export const LoginForm: React.FC = () => {
     setLoading(true);
 
     try {
-      const response = await authApi.login({ email, password });
+      const response = await authApi.login({
+        email,
+        password,
+        portal: 'storefront',
+      });
       
       // Store token and user in localStorage
       localStorage.setItem('accessToken', response.data.accessToken);
@@ -78,6 +97,10 @@ export const LoginForm: React.FC = () => {
         let friendlyMsg = 'Login failed. Please try again.';
         if (err.response?.status === 401 || data?.message?.toLowerCase().includes('invalid') || data?.message?.toLowerCase().includes('incorrect')) {
           friendlyMsg = 'Incorrect password or email. Please double-check and try again.';
+        } else if (err.response?.status === 403) {
+          friendlyMsg =
+            data?.message ||
+            'This portal is for customer accounts only. Please use the seller/admin portal.';
         } else if (err.response?.status >= 500) {
           friendlyMsg = 'Server error. An unexpected error occurred. Please try again later.';
         }

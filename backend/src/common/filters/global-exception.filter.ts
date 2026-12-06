@@ -15,6 +15,24 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   // Khởi tạo logger để ghi nhận chi tiết lỗi
   private readonly logger = new Logger(GlobalExceptionFilter.name);
 
+  /**
+   * Removes credentials from request bodies before they reach the logs.
+   * Shallow on purpose: auth payloads are flat and this keeps the log useful.
+   */
+  private redactSensitiveFields(body: unknown): unknown {
+    if (!body || typeof body !== 'object') {
+      return body;
+    }
+
+    const clone: Record<string, unknown> = { ...(body as Record<string, unknown>) };
+    for (const key of Object.keys(clone)) {
+      if (/password|token|secret|authorization/i.test(key)) {
+        clone[key] = '[REDACTED]';
+      }
+    }
+    return clone;
+  }
+
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
@@ -26,8 +44,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         : HttpStatus.INTERNAL_SERVER_ERROR;
 
     // Ghi log chi tiết lỗi hệ thống kèm URL, Method, Body, Stack trace (NFR Logging)
+    // Body được lọc để không bao giờ ghi mật khẩu/token ra log.
     this.logger.error(
-      `[${request.method}] ${request.url} - Status: ${status} - Body: ${JSON.stringify(request.body)}`,
+      `[${request.method}] ${request.url} - Status: ${status} - Body: ${JSON.stringify(this.redactSensitiveFields(request.body))}`,
       exception instanceof Error ? exception.stack : JSON.stringify(exception),
     );
 

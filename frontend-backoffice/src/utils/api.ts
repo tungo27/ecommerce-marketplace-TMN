@@ -60,8 +60,12 @@ export interface LoginResponse {
 
 export const authApi = {
   register: (data: RegisterPayload) => apiClient.post<User>('/auth/register', data),
-  login: (email: string, password: string) => 
-    apiClient.post<LoginResponse>('/auth/login', { email, password }),
+  login: (email: string, password: string) =>
+    apiClient.post<LoginResponse>('/auth/login', {
+      email,
+      password,
+      portal: 'backoffice',
+    }),
 };
 
 export interface Product {

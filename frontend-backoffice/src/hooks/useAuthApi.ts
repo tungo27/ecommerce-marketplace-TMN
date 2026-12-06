@@ -44,6 +44,7 @@ export const useAuthApi = () => {
       return {
         success: false,
         error: errorMessage,
+        status: err.response?.status as number | undefined,
         fields: data?.fields,
         retryAfter: data?.retryAfter,
       };

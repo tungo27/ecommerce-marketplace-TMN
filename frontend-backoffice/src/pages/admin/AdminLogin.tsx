@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Box, Typography, Alert } from '@mui/material';
 import { AuthLayout } from '../../components/AuthLayout';
 import { AuthForm } from '../../components/AuthForm';
@@ -11,13 +11,20 @@ export const AdminLogin: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { login } = useAuthApi();
-  const { isLoading, error } = useAuthStore();
+  const { isLoading, error, setError } = useAuthStore();
+
+  useEffect(() => {
+    if (searchParams.get('error') === 'portal') {
+      setError('Your account does not have permission to access the admin portal.');
+    }
+  }, [searchParams, setError]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const success = await login(email, password);
-    if (success) {
+    const result = await login(email, password);
+    if (result.success) {
       const user = useAuthStore.getState().user;
       if (user && user.role !== 'ADMIN') {
         useAuthStore.getState().logout();

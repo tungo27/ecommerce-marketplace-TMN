@@ -1,5 +1,12 @@
-import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import {
+  IsEmail,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MinLength,
+} from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class LoginDto {
   @ApiProperty({
@@ -18,4 +25,17 @@ export class LoginDto {
   @IsNotEmpty()
   @MinLength(8)
   password: string;
+
+  /**
+   * Which portal the user is logging into. Optional for backwards
+   * compatibility, but both first-party frontends always send it so the API
+   * can reject accounts that do not belong to that portal.
+   */
+  @ApiPropertyOptional({
+    enum: ['storefront', 'backoffice'],
+    description: 'Portal the credentials are being used on',
+  })
+  @IsOptional()
+  @IsIn(['storefront', 'backoffice'])
+  portal?: 'storefront' | 'backoffice';
 }

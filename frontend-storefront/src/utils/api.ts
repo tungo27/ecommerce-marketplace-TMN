@@ -60,6 +60,7 @@ export interface User {
 export interface LoginPayload {
   email: string;
   password: string;
+  portal?: 'storefront' | 'backoffice';
 }
 
 export interface LoginResponse {

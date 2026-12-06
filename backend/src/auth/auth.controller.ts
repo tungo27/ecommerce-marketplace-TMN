@@ -1,6 +1,6 @@
 import { Controller, Post, Body, HttpCode, HttpStatus, Get, Req, Res, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { RegisterResponseDto } from './dto/register-response.dto';
@@ -8,6 +8,13 @@ import { LoginDto } from './dto/login.dto';
 import { LoginResponseDto } from './dto/login-response.dto';
 
 import { GoogleOAuthGuard } from './guards/google-oauth.guard';
+
+interface GoogleCallbackRequest extends Request {
+  user?: {
+    accessToken?: string;
+    role?: string;
+  };
+}
 
 @Controller('auth')
 export class AuthController {
@@ -36,18 +43,50 @@ export class AuthController {
 
   @Get('google/callback')
   @UseGuards(GoogleOAuthGuard)
-  googleAuthRedirect(@Req() req, @Res() res: Response) {
-    // req.user contains the token from GoogleStrategy
-    const token = req.user.accessToken;
-    
-    // Google passes back the state parameter
-    const state = req.query.state as string;
-    
-    let redirectUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
-    if (state === 'seller' || state === 'admin') {
-      redirectUrl = process.env.BACKOFFICE_URL || 'http://localhost:3001';
+  googleAuthRedirect(
+    @Req() req: GoogleCallbackRequest,
+    @Res() res: Response,
+  ) {
+    // req.user contains the token and role from GoogleStrategy
+    const token = req.user?.accessToken;
+    const role = req.user?.role;
+
+    const frontendUrl =
+      process.env.FRONTEND_URL || 'http://localhost:3000';
+    const backofficeUrl =
+      process.env.BACKOFFICE_URL || 'http://localhost:3001';
+
+    // Google passes back the state parameter. Only `customer` and `seller`
+    // are meaningful; anything else (including the legacy `admin` value)
+    // falls back to the customer portal.
+    const rawState =
+      typeof req.query.state === 'string' ? req.query.state : 'customer';
+    const target =
+      rawState === 'seller' || rawState === 'admin' ? rawState : 'customer';
+    const isBackoffice = target !== 'customer';
+    const redirectBase = isBackoffice ? backofficeUrl : frontendUrl;
+
+    if (!token || !role) {
+      return res.redirect(`${frontendUrl}/login?error=oauth`);
     }
-    
-    return res.redirect(`${redirectUrl}/oauth-callback?token=${token}&target=${state}`);
+
+    // Mirror the password-login portal rules so Google can never hand a token
+    // to the wrong portal (or escalate a CUSTOMER into the backoffice).
+    const portalMismatch =
+      (isBackoffice && role === 'CUSTOMER') ||
+      (!isBackoffice && role !== 'CUSTOMER');
+
+    if (portalMismatch) {
+      const loginPath = isBackoffice
+        ? target === 'admin'
+          ? '/admin/login'
+          : '/seller/login'
+        : '/login';
+      return res.redirect(`${redirectBase}${loginPath}?error=portal`);
+    }
+
+    return res.redirect(
+      `${redirectBase}/oauth-callback?token=${encodeURIComponent(token)}&target=${target}`,
+    );
   }
 }

@@ -1,4 +1,10 @@
-import { Injectable, ConflictException, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  ForbiddenException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import { RegisterResponseDto } from './dto/register-response.dto';
@@ -6,6 +12,18 @@ import { LoginDto } from './dto/login.dto';
 import { LoginResponseDto } from './dto/login-response.dto';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
+
+interface GoogleProfile {
+  id: string;
+  emails: { value: string }[];
+  displayName: string;
+  photos?: { value: string }[];
+}
+
+interface GoogleAuthResult {
+  accessToken: string;
+  role: Role;
+}
 
 @Injectable()
 export class AuthService {
@@ -35,7 +53,7 @@ export class AuthService {
         email: email.toLowerCase(),
         passwordHash: hashedPassword,
         name,
-        role: role as any,
+        role: role as Role,
         isActive: true,
       },
     });
@@ -49,7 +67,7 @@ export class AuthService {
   }
 
   async login(loginDto: LoginDto): Promise<LoginResponseDto> {
-    const { email, password } = loginDto;
+    const { email, password, portal } = loginDto;
 
     const user = await this.prisma.user.findUnique({
       where: { email: email.toLowerCase() },
@@ -77,6 +95,21 @@ export class AuthService {
       );
     }
 
+    // Enforce portal separation server-side. Without this, a CUSTOMER could
+    // sign in to the seller/admin portal (and vice versa); the frontends only
+    // hid it in the UI. `portal` is optional so older clients keep working.
+    if (portal === 'storefront' && user.role !== Role.CUSTOMER) {
+      throw new ForbiddenException(
+        'This portal is for customer accounts only. Please use the seller/admin portal.',
+      );
+    }
+
+    if (portal === 'backoffice' && user.role === Role.CUSTOMER) {
+      throw new ForbiddenException(
+        'Your account does not have permission to access the seller/admin portal.',
+      );
+    }
+
     const payload = { sub: user.id, email: user.email, role: user.role, name: user.name };
     const accessToken = await this.jwtService.signAsync(payload);
 
@@ -90,7 +123,10 @@ export class AuthService {
       },
     };
   }
-  async validateGoogleUser(profile: any, state?: string): Promise<{ accessToken: string }> {
+  async validateGoogleUser(
+    profile: GoogleProfile,
+    state?: string,
+  ): Promise<GoogleAuthResult> {
     const { id, emails, displayName, photos } = profile;
     const email = emails[0].value.toLowerCase();
     const picture = photos && photos.length > 0 ? photos[0].value : undefined;
@@ -113,18 +149,19 @@ export class AuthService {
         });
       }
     } else {
-      let role = 'CUSTOMER';
-      if (state === 'seller') role = 'SELLER';
-      if (state === 'admin') role = 'ADMIN';
+      // A public OAuth entry point must never be able to mint an ADMIN account.
+      // Roles are only assigned from a strict allow-list; anything unknown
+      // (including the legacy `admin` state) falls back to CUSTOMER.
+      const role: Role = state === 'seller' ? Role.SELLER : Role.CUSTOMER;
 
       user = await this.prisma.user.create({
         data: {
           email,
           name: displayName,
           googleId: id,
-          role: role as any,
+          role,
           isActive: true,
-          // passwordHash is now optional, so we can omit it for OAuth users
+          // passwordHash is optional, so we omit it for OAuth users
         },
       });
     }
@@ -132,6 +169,6 @@ export class AuthService {
     const payload = { sub: user.id, email: user.email, role: user.role, picture, name: user.name };
     const accessToken = await this.jwtService.signAsync(payload);
 
-    return { accessToken };
+    return { accessToken, role: user.role };
   }
 }

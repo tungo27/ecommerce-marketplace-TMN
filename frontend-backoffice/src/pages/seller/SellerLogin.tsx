@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Box, Typography, Button, Divider } from '@mui/material';
 import { AuthLayout } from '../../components/AuthLayout';
 import { AuthForm } from '../../components/AuthForm';
@@ -15,9 +15,20 @@ export const SellerLogin: React.FC = () => {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [retryAfter, setRetryAfter] = useState<number>(0);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { login } = useAuthApi();
   const { isLoading, error } = useAuthStore();
   const { showNotification } = useNotificationStore();
+
+  // Hiển thị lỗi được chuyển về từ luồng OAuth (sai cổng)
+  useEffect(() => {
+    if (searchParams.get('error') === 'portal') {
+      showNotification(
+        'Your account does not have permission to access the seller portal.',
+        'error',
+      );
+    }
+  }, [searchParams, showNotification]);
 
   // Đếm ngược thời gian chờ khi bị Rate Limit (NFR UX)
   useEffect(() => {
@@ -56,7 +67,11 @@ export const SellerLogin: React.FC = () => {
       } else {
         // Hiển thị thông báo thân thiện cho các lỗi khác (401, 500, Network)
         let friendlyMsg = 'Login failed. Please try again.';
-        if (result.error?.includes('Unauthorized') || result.error?.toLowerCase().includes('invalid') || result.error?.toLowerCase().includes('incorrect')) {
+        if (result.status === 403) {
+          friendlyMsg =
+            result.error ||
+            'Your account does not have permission to access the seller portal.';
+        } else if (result.error?.includes('Unauthorized') || result.error?.toLowerCase().includes('invalid') || result.error?.toLowerCase().includes('incorrect')) {
           friendlyMsg = 'Incorrect password or email. Please double-check and try again.';
         } else if (result.error?.toLowerCase().includes('unexpected error')) {
           friendlyMsg = 'Server error. An unexpected error occurred. Please try again later.';
