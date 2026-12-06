@@ -52,6 +52,11 @@ Swagger is integrated into the Backend allowing you to view and test APIs direct
 ---
 
 ## 🚀 Production Deployment
+
+### Live URLs
+- **Frontend Storefront (Customers)**: [https://ecommerce-marketplace-tmn-tpfi.vercel.app](https://ecommerce-marketplace-tmn-tpfi.vercel.app)
+- **Frontend Backoffice (Seller & Admin)**: [https://ecommerce-marketplace-tmn-frontend.vercel.app](https://ecommerce-marketplace-tmn-frontend.vercel.app)
+
 See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for deploying to Vercel (frontends) + Render (backend) + Neon (PostgreSQL) + Upstash (Redis).
 
 ---

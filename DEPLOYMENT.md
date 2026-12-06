@@ -5,8 +5,8 @@ Kiến trúc production: **Vercel** (2 frontend) + **Render** (backend NestJS, D
 ```
 Người dùng
    │
-   ├─► Storefront  (Next.js)  ──► Vercel   https://<storefront>.vercel.app
-   └─► Backoffice  (Vite SPA) ──► Vercel   https://<backoffice>.vercel.app
+   ├─► Storefront  (Next.js)  ──► Vercel   https://ecommerce-marketplace-tmn-tpfi.vercel.app
+   └─► Backoffice  (Vite SPA) ──► Vercel   https://ecommerce-marketplace-tmn-frontend.vercel.app
                                         │
                                         ▼
                             Backend NestJS (Docker) ──► Render  https://<backend>.onrender.com
@@ -16,6 +16,13 @@ Người dùng
                  PostgreSQL (Neon)                 Redis (Upstash)
               DATABASE_URL / DIRECT_URL            REDIS_URL (rediss://)
 ```
+
+### 🌐 Live Production URLs (Frontend)
+
+| Ứng dụng | URL |
+|---|---|
+| **Storefront (Khách hàng)** | https://ecommerce-marketplace-tmn-tpfi.vercel.app |
+| **Backoffice (Seller & Admin)** | https://ecommerce-marketplace-tmn-frontend.vercel.app |
 
 > ℹ️ Toàn bộ config đã được chuẩn bị sẵn trong repo: `backend/Dockerfile`, `render.yaml`, `frontend-backoffice/vercel.json`, cập nhật `package.json`. Bạn chỉ cần làm theo các bước bên dưới.
 
@@ -101,8 +108,8 @@ REDIS_URL="rediss://default:PASSWORD@xxx.upstash.io:6379"
 | `DATABASE_URL` | Chuỗi **pooled** của Neon (bước 2) |
 | `DIRECT_URL` | Chuỗi **direct** của Neon (bước 2) |
 | `REDIS_URL` | `rediss://...` của Upstash (bước 3) |
-| `FRONTEND_URL` | Tạm điền `http://localhost:3000`, cập nhật ở bước 7 |
-| `BACKOFFICE_URL` | Tạm điền `http://localhost:3001`, cập nhật ở bước 7 |
+| `FRONTEND_URL` | `https://ecommerce-marketplace-tmn-tpfi.vercel.app` (tạm điền `http://localhost:3000` nếu chưa deploy frontend, cập nhật ở bước 7) |
+| `BACKOFFICE_URL` | `https://ecommerce-marketplace-tmn-frontend.vercel.app` (tạm điền `http://localhost:3001` nếu chưa deploy frontend, cập nhật ở bước 7) |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Key hiện có của bạn |
 | `GOOGLE_CALLBACK_URL` | `https://<backend>.onrender.com/api/auth/google/callback` |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Key hiện có |
@@ -188,7 +195,7 @@ DATABASE_URL="..." DIRECT_URL="..." npx prisma db seed
    NEXT_PUBLIC_API_URL = https://ecommerce-backend-abcd.onrender.com
    ```
    > ⚠️ Không thêm `/api` (code tự nối `/api`). Biến này là **build-time** — phải set trước khi bấm Deploy; đổi sau phải **Redeploy**.
-5. **Deploy**. URL dạng `https://<storefront>.vercel.app`.
+5. **Deploy**. URL hiện tại: `https://ecommerce-marketplace-tmn-tpfi.vercel.app`.
 
 ### 6.2 Backoffice (Vite + React)
 
@@ -200,7 +207,7 @@ DATABASE_URL="..." DIRECT_URL="..." npx prisma db seed
    VITE_API_URL = https://ecommerce-backend-abcd.onrender.com/api
    ```
    > ⚠️ Ở đây **có** `/api` ở cuối. Cũng là biến build-time.
-5. **Deploy**. URL dạng `https://<backoffice>.vercel.app`.
+5. **Deploy**. URL hiện tại: `https://ecommerce-marketplace-tmn-frontend.vercel.app`.
 
 `frontend-backoffice/vercel.json` đã cấu hình SPA rewrite để React Router không bị 404 khi refresh trang con.
 
@@ -215,8 +222,8 @@ DATABASE_URL="..." DIRECT_URL="..." npx prisma db seed
 Render → service backend → **Environment** → sửa:
 
 ```env
-FRONTEND_URL = https://<storefront>.vercel.app
-BACKOFFICE_URL = https://<backoffice>.vercel.app
+FRONTEND_URL = https://ecommerce-marketplace-tmn-tpfi.vercel.app
+BACKOFFICE_URL = https://ecommerce-marketplace-tmn-frontend.vercel.app
 GOOGLE_CALLBACK_URL = https://ecommerce-backend-abcd.onrender.com/api/auth/google/callback
 ```
 
@@ -235,8 +242,8 @@ Google Cloud Console → **APIs & Services → Credentials** → OAuth 2.0 Clien
   ```
 - **Authorized JavaScript origins** → thêm domain 2 frontend:
   ```
-  https://<storefront>.vercel.app
-  https://<backoffice>.vercel.app
+  https://ecommerce-marketplace-tmn-tpfi.vercel.app
+  https://ecommerce-marketplace-tmn-frontend.vercel.app
   ```
 
 Lưu lại (Google có thể mất vài phút để áp dụng).
