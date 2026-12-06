@@ -7,6 +7,7 @@ import { InputField } from '../../components/InputField';
 import { useAuthApi } from '../../hooks/useAuthApi';
 import { useAuthStore } from '../../stores/authStore';
 import { useNotificationStore } from '../../stores/notificationStore';
+import { API_BASE_URL } from '../../utils/api';
 
 export const SellerLogin: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -118,7 +119,7 @@ export const SellerLogin: React.FC = () => {
         <Button 
           variant="outlined" 
           fullWidth 
-          href="http://localhost:4000/api/auth/google?target=seller"
+          href={`${API_BASE_URL}/auth/google?target=seller`}
           startIcon={
             <svg style={{ width: 20, height: 20 }} viewBox="0 0 24 24">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>

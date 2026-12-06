@@ -4,6 +4,7 @@ import { useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
+import { setAuthCookies } from '@/utils/authCookie';
 
 function OAuthCallbackContent() {
   const searchParams = useSearchParams();
@@ -19,7 +20,7 @@ function OAuthCallbackContent() {
       localStorage.setItem('accessToken', token);
       
       // Save to cookie for Next.js Middleware
-      document.cookie = `accessToken=${token}; path=/; max-age=${60 * 60 * 24}; SameSite=Lax`;
+      setAuthCookies(token);
       
       try {
         // Decode JWT payload to get user info
@@ -43,6 +44,7 @@ function OAuthCallbackContent() {
         };
         
         localStorage.setItem('user', JSON.stringify(user));
+        setAuthCookies(token, user);
         setUser(user);
         
         // Sync guest cart to user cart

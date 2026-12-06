@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { useRouter } from 'next/navigation';
 import Header from '@/components/Header';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 export default function DisputesPage() {
   const { user, isHydrated } = useAuth();
@@ -21,7 +22,7 @@ export default function DisputesPage() {
   const fetchDisputes = async () => {
     try {
       const token = localStorage.getItem('accessToken');
-      const res = await fetch(`http://localhost:4000/api/disputes`, {
+      const res = await fetch(`${getApiBaseUrl()}/disputes`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {

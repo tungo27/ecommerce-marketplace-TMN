@@ -7,7 +7,7 @@ import {
 import ForumIcon from '@mui/icons-material/Forum';
 import SendIcon from '@mui/icons-material/Send';
 import CloseIcon from '@mui/icons-material/Close';
-import { apiClient } from '../../utils/api';
+import { apiClient, API_BASE_URL } from '../../utils/api';
 import { io, Socket } from 'socket.io-client';
 
 export const DisputeManagement: React.FC = () => {
@@ -41,7 +41,7 @@ export const DisputeManagement: React.FC = () => {
 
   useEffect(() => {
     if (selectedDispute && drawerOpen) {
-      const socket = io(import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:4000/disputes');
+      const socket = io(`${API_BASE_URL.replace(/\/api$/, '')}/disputes`);
       socketRef.current = socket;
 
       socket.on('connect', () => {

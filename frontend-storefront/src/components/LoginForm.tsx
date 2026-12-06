@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { AuthForm } from './AuthForm';
 import { useAuth } from '@/hooks/useAuth';
 import { authApi } from '@/utils/api';
+import { getApiBaseUrl } from '@/utils/apiBase';
+import { setAuthCookies } from '@/utils/authCookie';
 import { useCart } from '@/hooks/useCart';
 import { useToastStore } from '@/hooks/useToastStore';
 
@@ -48,8 +50,7 @@ export const LoginForm: React.FC = () => {
       localStorage.setItem('user', JSON.stringify(response.data.user));
 
       // Also write token and user to cookie so Next.js middleware and SSR can read it
-      document.cookie = `accessToken=${response.data.accessToken}; path=/; max-age=${60 * 60 * 24}; SameSite=Lax`;
-      document.cookie = `userCookie=${encodeURIComponent(JSON.stringify(response.data.user))}; path=/; max-age=${60 * 60 * 24}; SameSite=Lax`;
+      setAuthCookies(response.data.accessToken, response.data.user);
       
       // Update AuthContext user state
       setUser(response.data.user);
@@ -169,7 +170,7 @@ export const LoginForm: React.FC = () => {
       
       <div className="mt-6">
         <a 
-          href="http://localhost:4000/api/auth/google" 
+          href={`${getApiBaseUrl()}/auth/google`} 
           className="w-full flex items-center justify-center bg-white border border-gray-300 text-gray-700 font-medium py-2.5 px-6 rounded-md shadow-sm hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
         >
           <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">

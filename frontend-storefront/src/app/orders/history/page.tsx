@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { useRouter } from 'next/navigation';
 import Header from '@/components/Header';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 const TABS = [
   { label: 'All', value: '' },
@@ -35,7 +36,7 @@ export default function OrderHistoryPage() {
     try {
       const token = localStorage.getItem('accessToken');
       const query = activeTab ? `?status=${activeTab}` : '';
-      const response = await fetch(`http://localhost:4000/api/orders/my-orders${query}`, {
+      const response = await fetch(`${getApiBaseUrl()}/orders/my-orders${query}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (response.ok) {
@@ -60,7 +61,7 @@ export default function OrderHistoryPage() {
     setRequestingId(orderId);
     try {
       const token = localStorage.getItem('accessToken');
-      const res = await fetch(`http://localhost:4000/api/orders/${orderId}/cancel`, {
+      const res = await fetch(`${getApiBaseUrl()}/orders/${orderId}/cancel`, {
         method: 'PATCH',
         headers: { Authorization: `Bearer ${token}` },
       });

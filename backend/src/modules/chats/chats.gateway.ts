@@ -11,7 +11,27 @@ import { Server, Socket } from 'socket.io';
 import { Logger } from '@nestjs/common';
 
 @WebSocketGateway({
-  cors: { origin: '*' },
+  cors: {
+    origin: (
+      origin: string | undefined,
+      callback: (err: Error | null, allow?: boolean) => void,
+    ) => {
+      const allowedOrigins = [
+        process.env.FRONTEND_URL,
+        process.env.BACKOFFICE_URL,
+        'http://localhost:3000',
+        'http://localhost:3001',
+      ].filter((value): value is string => Boolean(value));
+
+      // Non-browser clients (no Origin header) and allowed frontends only.
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error('Origin not allowed by CORS'));
+    },
+    credentials: true,
+  },
   namespace: '/chats',
 })
 export class ChatsGateway implements OnGatewayConnection, OnGatewayDisconnect {
@@ -52,7 +72,7 @@ export class ChatsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
   }
 
-  broadcastNewMessage(chatId: string, message: any) {
+  broadcastNewMessage(chatId: string, message: unknown) {
     this.server.to(chatId).emit('new_chat_message', message);
   }
 }

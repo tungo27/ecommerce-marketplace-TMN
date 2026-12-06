@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { clearAuthCookies } from './authCookie';
 
 const normalizeApiBaseUrl = (value?: string) => {
   const raw = (value || 'http://localhost:4000').trim().replace(/\/+$/, '');
@@ -34,8 +35,7 @@ apiClient.interceptors.response.use(
       if (typeof window !== 'undefined') {
         localStorage.removeItem('accessToken');
         localStorage.removeItem('user');
-        document.cookie = 'accessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
-        document.cookie = 'userCookie=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+        clearAuthCookies();
         window.location.href = '/login';
       }
     }

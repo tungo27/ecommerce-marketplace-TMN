@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 interface ProductReportButtonProps {
   productId: string;
@@ -34,7 +35,7 @@ export default function ProductReportButton({ productId }: ProductReportButtonPr
     setError('');
     try {
       const token = localStorage.getItem('accessToken');
-      const res = await fetch('http://localhost:4000/api/reports', {
+      const res = await fetch(`${getApiBaseUrl()}/reports`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

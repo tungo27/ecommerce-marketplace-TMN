@@ -110,6 +110,12 @@ REDIS_URL="rediss://default:PASSWORD@xxx.upstash.io:6379"
 
 `JWT_SECRET` được Render **tự sinh ngẫu nhiên** (`generateValue: true`).
 
+> `NODE_ENV=production` được set sẵn trong `render.yaml`. Ở chế độ này:
+> - Backend **từ chối khởi động** nếu thiếu `DATABASE_URL` hoặc `JWT_SECRET` (fail-fast, không dùng secret mặc định).
+> - Swagger `/api/docs` **tự tắt**. Muốn bật lại (không khuyến nghị khi public) thêm biến `ENABLE_SWAGGER=true`.
+> - Log chỉ ghi ra stdout (Render thu thập), không ghi file.
+> - Ngưỡng health check RAM mặc định 450MB, đổi bằng `HEALTH_MEMORY_HEAP_MB` / `HEALTH_MEMORY_RSS_MB`.
+
 4. Nhấn **Apply** → Render build Docker image và deploy.
 
 > Health check dùng `GET /api/health` (đã cấu hình). Khi container start, lệnh `prisma migrate deploy` chạy trước — nếu DB sai, service sẽ báo lỗi trong **Logs**.
@@ -136,7 +142,7 @@ curl https://ecommerce-backend-abcd.onrender.com/api/health
 # {"status":"ok","info":{...},"error":{},"details":{...}}
 ```
 
-Swagger: `https://ecommerce-backend-abcd.onrender.com/api/docs`
+Swagger (chỉ bật khi `ENABLE_SWAGGER=true`): `https://ecommerce-backend-abcd.onrender.com/api/docs`
 
 ---
 
@@ -240,7 +246,7 @@ Lưu lại (Google có thể mất vài phút để áp dụng).
 ## 8. Kiểm tra sau deploy
 
 - [ ] `GET https://<backend>.onrender.com/api/health` → `200 OK`
-- [ ] `https://<backend>.onrender.com/api/docs` mở được Swagger
+- [ ] (Tùy chọn) `https://<backend>.onrender.com/api/docs` — mặc định đã tắt ở production; bật bằng `ENABLE_SWAGGER=true` nếu cần
 - [ ] Storefront mở trang chủ, danh sách sản phẩm load (có thể trống nếu chưa seed)
 - [ ] Đăng ký / đăng nhập ở storefront thành công
 - [ ] Đăng nhập backoffice bằng tài khoản SELLER/ADMIN

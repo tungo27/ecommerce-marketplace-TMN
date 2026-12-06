@@ -2,23 +2,30 @@ import { format, transports } from 'winston';
 import * as winston from 'winston';
 import 'winston-daily-rotate-file';
 
-// Cấu hình ghi log ra file theo ngày để dễ theo dõi
-const fileTransport = new winston.transports.DailyRotateFile({
-  filename: 'logs/error-%DATE%.log',
-  datePattern: 'YYYY-MM-DD',
-  zippedArchive: true,
-  maxSize: '20m', // Tối đa 20MB cho mỗi file log
-  maxFiles: '14d', // Giữ file log trong vòng 14 ngày
-  level: 'error',
-});
+const isProduction = process.env.NODE_ENV === 'production';
 
-const combinedFileTransport = new winston.transports.DailyRotateFile({
-  filename: 'logs/combined-%DATE%.log',
-  datePattern: 'YYYY-MM-DD',
-  zippedArchive: true,
-  maxSize: '20m',
-  maxFiles: '14d',
-});
+// Trên môi trường production (Render) filesystem là tạm thời, nên chỉ ghi log
+// ra stdout để Render thu thập. File log chỉ dùng khi chạy local.
+const fileTransports = isProduction
+  ? []
+  : [
+      // Ghi log lỗi ra file theo ngày
+      new transports.DailyRotateFile({
+        filename: 'logs/error-%DATE%.log',
+        datePattern: 'YYYY-MM-DD',
+        zippedArchive: true,
+        maxSize: '20m', // Tối đa 20MB cho mỗi file log
+        maxFiles: '14d', // Giữ file log trong vòng 14 ngày
+        level: 'error',
+      }),
+      new transports.DailyRotateFile({
+        filename: 'logs/combined-%DATE%.log',
+        datePattern: 'YYYY-MM-DD',
+        zippedArchive: true,
+        maxSize: '20m',
+        maxFiles: '14d',
+      }),
+    ];
 
 // Cấu hình chính của Winston
 export const winstonConfig: winston.LoggerOptions = {
@@ -38,7 +45,6 @@ export const winstonConfig: winston.LoggerOptions = {
         })
       ),
     }),
-    fileTransport,
-    combinedFileTransport,
+    ...fileTransports,
   ],
 };

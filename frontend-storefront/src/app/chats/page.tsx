@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import Link from 'next/link';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 interface Chat {
   id: string;
@@ -28,7 +29,7 @@ export default function ChatsListPage() {
   const fetchChats = async () => {
     try {
       const token = localStorage.getItem('accessToken');
-      const res = await fetch('http://localhost:4000/api/chats', {
+      const res = await fetch(`${getApiBaseUrl()}/chats`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {

@@ -6,6 +6,7 @@ import { useRouter, useParams } from 'next/navigation';
 import Header from '@/components/Header';
 import { io, Socket } from 'socket.io-client';
 import Link from 'next/link';
+import { getApiBaseUrl, getSocketBaseUrl } from '@/utils/apiBase';
 
 export default function DisputeChatPage() {
   const { user, isHydrated } = useAuth();
@@ -36,7 +37,7 @@ export default function DisputeChatPage() {
   const fetchDisputeDetails = async () => {
     try {
       const token = localStorage.getItem('accessToken');
-      const res = await fetch(`http://localhost:4000/api/disputes/${disputeId}`, {
+      const res = await fetch(`${getApiBaseUrl()}/disputes/${disputeId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -56,7 +57,7 @@ export default function DisputeChatPage() {
       fetchDisputeDetails();
       
       // Initialize Socket.IO
-      const socket = io('http://localhost:4000/disputes');
+      const socket = io(`${getSocketBaseUrl()}/disputes`);
       socketRef.current = socket;
 
       socket.on('connect', () => {
@@ -93,7 +94,7 @@ export default function DisputeChatPage() {
     setSending(true);
     try {
       const token = localStorage.getItem('accessToken');
-      const res = await fetch(`http://localhost:4000/api/disputes/${disputeId}/messages`, {
+      const res = await fetch(`${getApiBaseUrl()}/disputes/${disputeId}/messages`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

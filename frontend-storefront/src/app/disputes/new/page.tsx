@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import Header from '@/components/Header';
 import Link from 'next/link';
+import { getApiBaseUrl } from '@/utils/apiBase';
 
 function NewDisputeForm() {
   const router = useRouter();
@@ -23,7 +24,7 @@ function NewDisputeForm() {
     setLoading(true);
     try {
       const token = localStorage.getItem('accessToken');
-      const res = await fetch(`http://localhost:4000/api/disputes`, {
+      const res = await fetch(`${getApiBaseUrl()}/disputes`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

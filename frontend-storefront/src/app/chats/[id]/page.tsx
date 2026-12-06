@@ -6,6 +6,7 @@ import { useRouter, useParams } from 'next/navigation';
 import Header from '@/components/Header';
 import { io, Socket } from 'socket.io-client';
 import Link from 'next/link';
+import { getApiBaseUrl, getSocketBaseUrl } from '@/utils/apiBase';
 
 export default function ChatPage() {
   const { user, isHydrated } = useAuth();
@@ -32,7 +33,7 @@ export default function ChatPage() {
   const fetchChatDetails = async () => {
     try {
       const token = localStorage.getItem('accessToken');
-      const res = await fetch(`http://localhost:4000/api/chats/${chatId}`, {
+      const res = await fetch(`${getApiBaseUrl()}/chats/${chatId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -51,7 +52,7 @@ export default function ChatPage() {
     if (user && chatId) {
       fetchChatDetails();
 
-      const socket = io('http://localhost:4000/chats');
+      const socket = io(`${getSocketBaseUrl()}/chats`);
       socketRef.current = socket;
 
       socket.on('connect', () => {
@@ -83,7 +84,7 @@ export default function ChatPage() {
     setSending(true);
     try {
       const token = localStorage.getItem('accessToken');
-      const res = await fetch(`http://localhost:4000/api/chats/${chatId}/messages`, {
+      const res = await fetch(`${getApiBaseUrl()}/chats/${chatId}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ message: newMessage }),

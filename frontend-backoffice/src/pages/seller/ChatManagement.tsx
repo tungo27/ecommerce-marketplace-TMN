@@ -7,7 +7,7 @@ import {
 import ForumIcon from '@mui/icons-material/Forum';
 import SendIcon from '@mui/icons-material/Send';
 import CloseIcon from '@mui/icons-material/Close';
-import { apiClient } from '../../utils/api';
+import { apiClient, API_BASE_URL } from '../../utils/api';
 import { io, Socket } from 'socket.io-client';
 
 export const ChatManagement: React.FC = () => {
@@ -39,7 +39,7 @@ export const ChatManagement: React.FC = () => {
 
   useEffect(() => {
     if (selectedChat && drawerOpen) {
-      const socketUrl = (import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:4000') + '/chats';
+      const socketUrl = `${API_BASE_URL.replace(/\/api$/, '')}/chats`;
       const socket = io(socketUrl);
       socketRef.current = socket;
 
