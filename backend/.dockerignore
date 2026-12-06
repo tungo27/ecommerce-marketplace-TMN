@@ -1,0 +1,16 @@
+node_modules
+dist
+build
+logs
+coverage
+.nyc_output
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*.log
+test
+tests
+*.spec.ts
+test-prisma.ts

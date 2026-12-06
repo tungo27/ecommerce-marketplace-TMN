@@ -50,4 +50,9 @@ Swagger is integrated into the Backend allowing you to view and test APIs direct
 - **Swagger Link**: [http://localhost:4000/api/docs](http://localhost:4000/api/docs)
 
 ---
+
+## 🚀 Production Deployment
+See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for deploying to Vercel (frontends) + Render (backend) + Neon (PostgreSQL) + Upstash (Redis).
+
+---
 *Note: If you are using Windows and when running the `npm run dev` command the terminal stops (freezes) and doesn't continue, please click inside that terminal and press `Enter` or `Esc` to resume (this is a feature of Windows Quick Edit Mode).*
